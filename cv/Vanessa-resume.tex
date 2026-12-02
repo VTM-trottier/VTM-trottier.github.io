@@ -1,0 +1,182 @@
+% This template is designed to offer an aesthetically pleasing resume that adheres to a formal and institutional tone, making it suitable for applications to companies and research centers requiring a high degree of professionalism. Navy blue has been chosen as the primary color to align with these objectives.
+% The code is well-documented and annotated, allowing users to easily customize and modify it according to their needs. Please note that the template's content is meant to be humorous and should not be taken literally. We are grateful for your interest in using this template for your professional endeavors.
+% Author: Christian Maria Giannetti
+
+%----------------------------------------------------------------------------------------
+%  Packages And Other Document Configurations
+%----------------------------------------------------------------------------------------
+
+\documentclass{resume} % Use the custom resume.cls style
+
+% Document margins
+\usepackage[left=0.75in,top=0.6in,right=0.75in,bottom=0.6in]{geometry}
+
+% Color and hyperlink packages
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% Footnote and margin adjustment packages
+\usepackage{footnote}
+\usepackage{changepage}
+
+% Fontawesome package for icons
+\usepackage{fontawesome}
+
+% Tabularx package for custom tables
+\usepackage{tabularx}
+
+% Define navyblue color
+\definecolor{navyblue}{RGB}{0,54,123}
+
+%----------------------------------------------------------------------------------------
+%   Customizations
+%----------------------------------------------------------------------------------------
+
+% Define italicitem, bolditem, and plainitem commands
+\newcommand{\italicitem}[1]{\item{\textit{#1}}}
+\newcommand{\bolditem}[1]{\item{\textbf{#1}}}
+\newcommand{\plainitem}[1]{\item{#1}}
+
+% Define user-friendly link command for hyperlinks
+\newcommand{\link}[2]{{\href{#1}{#2}}}
+
+\newcommand{\entry}[2]{#1 & #2 \tabularnewline} % Defines an entry with two arguments: #1 for the first column and #2 for the second column
+
+%----------------------------------------------------------------------------------------
+%   Define envsection command for defining a new environment section
+%----------------------------------------------------------------------------------------
+
+\newcommand{\tableEnv}[2]{%
+  \begin{rSection}{#1} % Begin rSection with the given name
+    \begin{adjustwidth}{0.0in}{0.1in} % Set the left and right margins
+      \begin{tabularx}{\linewidth}{@{} >{\bfseries}l @{\hspace{6ex}} X @{}}
+        #2 % Print the content inside the tabularx environment
+      \end{tabularx}
+    \end{adjustwidth}
+  \end{rSection}
+}
+
+%----------------------------------------------------------------------------------------
+%   Begin document
+%----------------------------------------------------------------------------------------
+
+% Set name with navyblue color
+\name{\color{navyblue} Vanessa Trottier-Michaud}
+
+\begin{document}
+
+\printPersonalInfo{
+  \personalInfo{\tag{Adresse}\info{336 rue de l'Escale, Lévis, G7A 1H2}}
+  \personalInfo{\tag{Courriel}\info{vanessa.trottier22@outlook.com} \infoSeparator\tag{Téléphone}\info{438-778-4452}}
+   \personalInfo{{}\info{Citoyenne canadienne}}
+   \personalInfo{{}\info{Bilingue : francais et anglais}}
+}
+
+%----------------------------------------------------------------------------------------
+%   Education section
+%----------------------------------------------------------------------------------------
+
+\begin{rSection}{Études}
+
+    % Master's degree entry
+    \begin{rSubsectionNoBullet}{\bf Maîtrise professionnelle en études internationales}{Université Laval}{Majeure en développement international }{Obtention du diplôme prévue en mai 2027}
+        \italicitem{École supérieure d'études internationales}
+    \end{rSubsectionNoBullet}
+    
+    % Bachelor's degree entry
+    \begin{rSubsectionNoBullet}{\bf Baccalauréat en développement durable}{Université Laval}{Faculté de foresterie, de géographie et de géomatique, Université Laval, Québec}{2024}
+        
+        \italicitem{}
+    \end{rSubsectionNoBullet}
+    
+    % Certification diploma entry
+    \begin{rSubsectionNoBullet}{\bf Certificat en géographie }{Université Laval}{Faculté de foresterie, de géographie et de géomatique, Université Laval, Québec}{2021}
+       
+        \italicitem{}
+    \end{rSubsectionNoBullet}
+
+\begin{rSubsectionNoBullet}{\bf Certificat en tourisme durable}{Université Laval}{Faculté de foresterie, de géographie et de géomatique, Université Laval, Québec}{2021}
+       
+        \italicitem{}
+    \end{rSubsectionNoBullet}
+    
+\begin{rSubsectionNoBullet}{\bf Diplôme d'études collégiales}{Cégep Montmorency}{Profil arts, lettres et communication : Langues - espagnol et allemand}{2017}
+       
+        \italicitem{}
+    \end{rSubsectionNoBullet}
+
+\end{rSection}
+
+%----------------------------------------------------------------------------------------
+%   Work experience section
+%----------------------------------------------------------------------------------------
+
+\begin{rSection}{Expérience de leadership et de recherche}
+
+    % First work experience entry
+    \begin{rSubsection}{Auxiliaire de recherche 2e cycle }{Depuis septembre 2026}{Centre interdisciplinaire de recherche sur la gouvernance mondiale (CIRGoM)}{Université Laval, Québec}
+        \item Planifier des conférences du Centre ;
+        \item Réaliser une revue de littérature et une analyse documentaire sur la paradiplomatie ainsi que les différents litiges commerciaux du Québec et de l’Ontario ;
+        \item Présenter les résultats lors d’ateliers de recherche ;
+    \end{rSubsection}
+    
+     \begin{rSubsection}{Auxiliaire de recherche 2e cycle }{Depuis septembre 2026}{Chaire de leadership en enseignement des sciences sociales numériques (CLESSN)}{Université Laval, Québec}
+        \item Analyser des données pour le centre d’analyse des politiques publiques ;
+        \item Participer à la rédaction d’articles académiques ;
+        \item Coordonner le pilier partenariats ;
+    \end{rSubsection}
+
+  % Second work experience entry
+    \begin{rSubsection}{Lauréate – Challenge étudiant 2026 de l’Association française pour l’Organisation internationale du Travail (AFOIT), France et Suisse }{mars 2026}{}{}
+        \item Réaliser un travail de recherche sur les enjeux des travailleur.euse.s du sexe ;
+        \item Rédiger un article sur les enjeux du travail du sexe, entre dignité et reconnaissance ;
+        \item Présenter les conclusions devant un jury de spécialistes ;
+        \item Représenter l’Université Laval au siège de l’OIT à Genève. 
+    \end{rSubsection}
+    
+    
+    % Third work experience entry
+    \begin{rSubsection}{Boursière au programme d’échange et de développement du leadership – ministère des Affaires étrangères de la République de Chine (Taiwan)}{juin 2026}{Recrutée et sélectionnée par le Bureau économique et culturel de Taipei, Montréal}{}
+        \item Développer un réseau international et mieux comprendre les réalités économiques, sociales et culturelles du pays ;
+        \item Tisser des liens et développer mon réseau avec d’autres jeunes leaders nord-américains ; 
+        \item Participer aux activités de développement du leadership et de cohésion d’équipe ;
+         \item Participer aux ateliers, forums et conférences sur la société et les enjeux du pays ;
+         \item Représenter le Québec et le Canada au siège de MOFA à Taiwan.
+    \end{rSubsection}
+
+    % Fourth work experience entry
+    \begin{rSubsection}{Stagiaire en recherche (stage en anglais)}{janvier à mai 2026}{Institut international du développement durable, Québec}{}
+        \item Contribuer à la rédaction d’une note d’orientation et concevoir un outil de diagnostic sur la consommation durable ;
+        \item Analyser des politiques publiques et des tendances du marché en matière de consommation durable et de produits biologiques, notamment pour la rédaction du rapport sur le marché mondial du café et de la durabilité ; 
+        \item Collecter et analyser des données pour le développement du pôle des marchés durables ;
+         \item Organiser des tables rondes entre producteurs du Sud et acheteurs internationaux ;
+    \end{rSubsection}
+
+    % Fifth work experience entry
+     \begin{rSubsection}{Chargée de projet en tourisme et développement durable}{décembre 2023 à mars 2025}{Région de biosphère Manicouagan-Uapishka, Québec}{}
+        \item Coordonner le projet Vitrine en tourisme responsable et durable, de la planification à la livraison, dans le respect des échéanciers ; 
+        \item Représenter l’organisation auprès de partenaires gouvernementaux, d’entreprises et d’organismes ;
+        \item Analyser et développer des partenariats stratégiques avec l’industrie touristique et les gestionnaires de milieux naturels ;
+         \item Concevoir des activités de communication (capsules vidéo, webinaires, conférences universitaires).
+    \end{rSubsection}
+
+    % Sixth work experience entry
+
+     \begin{rSubsection}{Stagiaire au Bureau du développement durable}{mars à septembre 2023}{Mouvement Desjardins, Montréal}{}
+        \item Planifier des activités de mobilisation auprès des employés pour le pôle de mobilité durable ;
+        \item Soutenir le réseau des caisses dans l’élaboration de leur plan d’action en développement durable ;
+        \item Animer des ateliers de la Fresque du Climat ;
+         \item Contribuer à la bonification de la stratégie en développement durable, en collaboration avec l’équipe Équité, Diversité et Inclusion (EDI) ;
+         \item Évaluer les demandes de partenariats pour la Fondation Desjardins, en collaboration avec l’équipe responsable.  
+    \end{rSubsection}
+    
+    % Seventh work experience entry
+    \begin{rSubsection}{Conseillère en assurances de dommages (emploi bilingue)}{juillet 2020 à janvier 2024}{Desjardins assurances générales, Montréal}{}
+        \item Conseiller et accompagner les membres et clients lors d’événements de vie, en évaluant leurs besoins et en les orientant vers les protections adaptées ;
+        \item Analyser les risques d’assurabilité et faire le lien avec les différentes entités du Mouvement Desjardins au besoin ;
+        \item Siéger au comité santé et bien-être des équipes étudiantes.
+    \end{rSubsection}
+    
+\end{rSection}
+
+\end{document}
