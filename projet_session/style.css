@@ -1,0 +1,134 @@
+/* ---------------------------------------------------------------------------
+   style.css : couleurs et mise en page du projet de session
+   Palette : sarcelle (couverture médiatique) et orange (intérêt pour l'écoanxiété),
+   les mêmes couleurs que dans les figures et l'image d'aperçu.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --sarcelle: #1B6F6A;
+  --sarcelle-fonce: #0B3B38;
+  --orange: #D9752B;
+  --orange-fonce: #A4521A;
+  --creme: #F7F3EC;
+  --texte: #2B2B2B;
+}
+
+body {
+  color: var(--texte);
+  background-color: #FFFFFF;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* En-tête : bandeau de « bandes » créé à partir des données (code/couverture.R) */
+#header {
+  padding: 150px 0 24px 0;
+  margin-bottom: 32px;
+  background-image: url("images/bandes.png");
+  background-size: 100% 120px;
+  background-repeat: no-repeat;
+  background-position: top center;
+  border-bottom: 3px solid var(--orange);
+}
+
+h1.title {
+  color: var(--sarcelle-fonce);
+  font-weight: 700;
+}
+
+h4.author, h4.date {
+  color: #5A5A5A;
+}
+
+/* Titres de sections */
+h1, h2, h3 {
+  color: var(--sarcelle);
+  font-weight: 600;
+}
+
+h1:not(.title) {
+  margin-top: 48px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--creme);
+}
+
+h2 {
+  margin-top: 32px;
+}
+
+/* Liens */
+a, a:visited {
+  color: var(--orange-fonce);
+}
+
+a:hover, a:focus {
+  color: var(--sarcelle);
+}
+
+/* Table des matières flottante */
+.tocify {
+  border: none;
+  border-left: 3px solid var(--creme);
+  border-radius: 0;
+}
+
+.list-group-item {
+  color: var(--sarcelle-fonce);
+}
+
+.list-group-item.active,
+.list-group-item.active:hover,
+.list-group-item.active:focus {
+  background-color: var(--sarcelle);
+  border-color: var(--sarcelle);
+  color: #FFFFFF;
+}
+
+/* Tableaux */
+table {
+  margin: 16px 0 24px 0;
+}
+
+table thead th {
+  background-color: var(--sarcelle);
+  color: #FFFFFF;
+  border-bottom: none !important;
+}
+
+table tbody tr:nth-child(even) {
+  background-color: var(--creme);
+}
+
+caption {
+  color: #5A5A5A;
+  font-style: italic;
+}
+
+/* Blocs de code */
+pre {
+  background-color: var(--creme);
+  border: none;
+  border-left: 4px solid var(--orange);
+  border-radius: 4px;
+}
+
+code {
+  color: var(--sarcelle-fonce);
+  background-color: var(--creme);
+}
+
+pre code {
+  background-color: transparent;
+}
+
+/* Légendes des figures */
+.caption {
+  color: #5A5A5A;
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Texte en gras dans les paragraphes : légère touche de couleur */
+p strong, li strong {
+  color: var(--sarcelle-fonce);
+}

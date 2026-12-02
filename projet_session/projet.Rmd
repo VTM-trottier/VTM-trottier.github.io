@@ -8,6 +8,7 @@ output:
     toc: true
     toc_float: true
     number_sections: false
+    css: style.css
 bibliography: references.bib
 link-citations: true
 ---
@@ -16,14 +17,14 @@ link-citations: true
 AVANT LE PREMIER RENDU (une seule fois, dans la console de Positron) :
   install.packages(c("rmarkdown", "tidyverse"))
 
-FICHIERS À PLACER DANS LE MÊME DOSSIER QUE CE .Rmd :
-  - references.bib 
-  - eureka.csv      (colonnes : mois au format 2016-01, n_articles)
-  - trends.csv      (colonnes : mois au format 2016-01, trends_eco)
+ORGANISATION DU DOSSIER projet_session :
+  - projet.Rmd / projet.html : le projet (source et rendu)
+  - data/     : eureka.csv et trends.csv (données brutes)
+  - code/     : analyse.R (code R extrait de ce document) et couverture.R (image d'aperçu)
+  - images/   : figures enregistrées à chaque rendu
+  - style.css : couleurs et mise en page du projet
 
-RENDU : palette de commandes (Ctrl+Maj+P) → « R: Render Document With R Markdown ».
-Tant que les deux CSV ne sont pas dans le dossier, le document se rend quand même :
-le code s'affiche, mais les analyses ne s'exécutent pas et les résultats indiquent [à venir].
+RENDU : dans la console R, rmarkdown::render("projet_session/projet.Rmd")
 -->
 
 ```{r setup, include = FALSE}
@@ -32,7 +33,23 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
 library(tidyverse)  # importation, manipulation, graphiques (ggplot2) et dates (lubridate)
 
 # Les analyses ne s'exécutent que si les deux fichiers de données sont présents
-donnees_ok <- file.exists("eureka.csv") && file.exists("trends.csv")
+donnees_ok <- file.exists("data/eureka.csv") && file.exists("data/trends.csv")
+
+# Palette du projet : sarcelle pour la couverture (X), orange pour l'intérêt (Y)
+sarcelle <- "#1B6F6A"
+orange   <- "#D9752B"
+couleurs <- c("Couverture (Eureka)" = sarcelle,
+              "Intérêt pour l'écoanxiété (Google Trends)" = orange)
+
+# Thème commun à toutes les figures
+theme_set(
+  theme_minimal(base_size = 12) +
+    theme(panel.grid.minor = element_blank(),
+          panel.grid.major = element_line(colour = "#E6E2DA"),
+          axis.text = element_text(colour = "#5A5A5A"),
+          legend.position = "bottom")
+)
+dir.create("images", showWarnings = FALSE)  # dossier où les figures sont enregistrées
 
 # Petite fonction pour écrire un résultat dans le texte, ou [à venir] sans données
 res <- function(x, chiffres = 2) {
@@ -99,12 +116,21 @@ Deux constats ont ensuite guidé l'analyse :
 
 L'analyse se fait en **R**, dans **Positron**, un environnement de travail gratuit créé par Posit, l'entreprise derrière RStudio. Le projet lui-même est rédigé en **R Markdown** : le texte, le code et les résultats sont dans un seul fichier, et chaque rendu refait toute l'analyse à partir des données brutes. J'utilise le package `tidyverse`, qui regroupe les outils pour importer, transformer et illustrer les données (dont `ggplot2` pour les graphiques).
 
+**Organisation des fichiers.** Tout le projet se trouve dans le dossier `projet_session` du répertoire GitHub :
+
+- `data/` : les données brutes, `eureka.csv` et `trends.csv` ;
+- `code/` : `analyse.R`, tout le code R de ce document dans un script autonome, et `couverture.R`, qui crée l'image d'aperçu du projet et le bandeau du haut de cette page ;
+- `images/` : les figures, enregistrées automatiquement à chaque rendu ;
+- `style.css` : les couleurs et la mise en page de ce document.
+
+**Le bandeau du haut de la page** est lui-même tiré des données, à la manière des « bandes de réchauffement » utilisées en climatologie : chaque bande verticale représente un mois, de juillet 2019 à décembre 2025. La rangée du haut montre la couverture médiatique (sarcelle) et celle du bas, l'intérêt pour l'écoanxiété (orange) ; plus la bande est foncée, plus la valeur du mois est élevée. Les mêmes couleurs servent dans toutes les figures.
+
 ## Préparer et décrire les données
 
 ```{r donnees, eval = donnees_ok}
 # Importer les deux fichiers ; ym() transforme "2016-01" en date
-eureka <- read_csv("eureka.csv") |> mutate(mois = ym(mois))  # colonnes : mois, n_articles
-trends <- read_csv("trends.csv", col_types = "cc") |>          # export Google Trends (colonnes « Time » et « Éco-anxiété »)
+eureka <- read_csv("data/eureka.csv") |> mutate(mois = ym(mois))  # colonnes : mois, n_articles
+trends <- read_csv("data/trends.csv", col_types = "cc") |>         # export Google Trends (colonnes « Time » et « Éco-anxiété »)
   rename(mois = 1, trends_eco = 2) |>                              # renomme les deux colonnes
   mutate(mois = ymd(mois),                                         # dates au format 2016-01-01
          trends_eco = parse_number(if_else(trends_eco == "<1", "0", trends_eco))) |>  # « <1 » devient 0
@@ -172,17 +198,26 @@ bind_rows(
 
 ```{r figure1, eval = donnees_ok, fig.width = 8, fig.height = 4.5, fig.cap = "Figure 1. Couverture du changement climatique et intérêt pour l'écoanxiété au Canada, juillet 2019 à décembre 2025 (scores standardisés)"}
 # Les deux séries dans le temps, standardisées pour partager la même échelle
-d |>
+fig1 <- d |>
   mutate(across(c(n_articles, trends_eco), ~ as.numeric(scale(.x)))) |>
   pivot_longer(c(n_articles, trends_eco), names_to = "serie") |>
   mutate(serie = recode(serie,
                         n_articles = "Couverture (Eureka)",
                         trends_eco = "Intérêt pour l'écoanxiété (Google Trends)")) |>
   ggplot(aes(mois, value, colour = serie)) +
-  geom_line() +
-  labs(x = NULL, y = "Score standardisé", colour = NULL) +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  # repère : changement de collecte de Google en janvier 2022
+  geom_vline(xintercept = ym("2022-01"), linetype = "dotted", colour = "#8A8A8A") +
+  annotate("text", x = ym("2022-01"), y = Inf, label = "Changement de collecte\nde Google (2022)",
+           hjust = -0.05, vjust = 1.2, size = 3.2, colour = "#5A5A5A") +
+  # repère : sommet commun de septembre 2019
+  annotate("text", x = ym("2019-10"), y = Inf, label = "Sommet Action Climat\n(sept. 2019)",
+           hjust = 0, vjust = 1.2, size = 3.2, colour = "#5A5A5A") +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = couleurs) +
+  labs(x = NULL, y = "Score standardisé", colour = NULL)
+
+fig1
+ggsave("images/figure1.png", fig1, width = 8, height = 4.5, dpi = 150, bg = "white")
 ```
 
 ```{r figure2, eval = donnees_ok, fig.width = 5, fig.height = 4, fig.cap = "Figure 2. Effet de la couverture du mois précédent selon la période (intervalle de confiance à 95 %)"}
@@ -195,11 +230,14 @@ effet <- d |>
     tibble(coef = unname(coef(m)["couv_lag"]), bas = ic[[1]], haut = ic[[2]])
   })
 
-ggplot(effet, aes(periode, coef)) +
-  geom_pointrange(aes(ymin = bas, ymax = haut)) +  # un point et sa barre d'erreur
-  geom_hline(yintercept = 0, linetype = "dashed") +
-  labs(x = NULL, y = "Effet de la couverture du mois précédent") +
-  theme_minimal()
+fig2 <- ggplot(effet, aes(periode, coef)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "#8A8A8A") +
+  geom_pointrange(aes(ymin = bas, ymax = haut),    # un point et sa barre d'erreur
+                  colour = sarcelle, linewidth = 0.8, size = 0.6) +
+  labs(x = NULL, y = "Effet de la couverture du mois précédent")
+
+fig2
+ggsave("images/figure2.png", fig2, width = 5, height = 4, dpi = 150, bg = "white")
 ```
 
 La figure 1 montre si les pics de couverture (ex. les COP, les feux de forêt de 2023) précèdent les pics d'intérêt. Dans la figure 2, si le point de 2023-2025 est nettement plus bas que celui de 2019-2022, cela suggère une accoutumance ; s'il est au même niveau ou plus haut, cela appuie l'accumulation.
