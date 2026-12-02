@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# couverture.R : crée l'image d'aperçu du projet (projet.png) et le bandeau
+# couverture.R : crée une image de couverture (images/couverture.png) et le bandeau
 # du haut de la page (images/bandes.png) à partir des données du projet.
 #
 # Inspiré des « bandes de réchauffement » (warming stripes) : chaque bande
@@ -56,7 +56,7 @@ dir.create("images", showWarnings = FALSE)
 ggsave("images/bandes.png", dessiner_bandes(bandes),
        width = 16, height = 1.2, dpi = 150, bg = clair)
 
-# 2. Image d'aperçu pour la section « Mes projets » du site
+# 2. Image de couverture (variante de l'aperçu, à partir des mêmes bandes)
 couverture <- dessiner_bandes(bandes) +
   annotate("rect", xmin = ym("2020-06"), xmax = ym("2025-01"), ymin = 1.18, ymax = 1.82,
            fill = "white", alpha = 0.93) +
@@ -70,4 +70,4 @@ couverture <- dessiner_bandes(bandes) +
            label = "Projet de session · POL-6078 · Vanessa Trottier-Michaud",
            size = 4.2, colour = "#1B6F6A", fontface = "bold")
 
-ggsave("projet.png", couverture, width = 16, height = 9, dpi = 100, bg = clair)
+ggsave("images/couverture.png", couverture, width = 16, height = 9, dpi = 100, bg = clair)
