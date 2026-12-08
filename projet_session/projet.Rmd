@@ -35,11 +35,11 @@ library(tidyverse)  # importation, manipulation, graphiques (ggplot2) et dates (
 # Les analyses ne s'exécutent que si les deux fichiers de données sont présents
 donnees_ok <- file.exists("data/eureka.csv") && file.exists("data/trends.csv")
 
-# Palette du projet : sarcelle pour la couverture (X), orange pour l'intérêt (Y)
+# Palette du projet : sarcelle pour la couverture (X), orange pour l'éco-anxiété (Y)
 sarcelle <- "#1B6F6A"
 orange   <- "#D9752B"
 couleurs <- c("Couverture (Eureka)" = sarcelle,
-              "Intérêt pour l'écoanxiété (Google Trends)" = orange)
+              "Éco-anxiété (Google Trends)" = orange)
 
 # Thème commun à toutes les figures
 theme_set(
@@ -59,7 +59,7 @@ res <- function(x, chiffres = 2) {
 
 # 1. Question de recherche et hypothèse
 
-**Question de recherche.** Une hausse de la couverture médiatique du changement climatique dans la presse canadienne est-elle suivie d'une hausse de l'intérêt pour l'écoanxiété au Canada, et cet effet s'atténue-t-il au fil des années ?
+**Question de recherche.** Une hausse de la couverture médiatique du changement climatique dans la presse canadienne est-elle suivie d'une hausse de l'éco-anxiété au Canada, et cet effet s'atténue-t-il au fil des années ?
 
 **Brève revue de la littérature.** Les études s'entendent sur l'existence d'un lien entre l'exposition aux nouvelles climatiques et l'éco-anxiété, dans des contextes variés. Une expérience montre qu'une seule nouvelle sur le réchauffement suffit à augmenter l'éco-anxiété à court terme [@shao2023]. Chez des étudiants américains, l'attention portée aux nouvelles climatiques prédit l'éco-anxiété [@maduneme2024]. Le même lien s'observe chez des étudiants mexicains [@ramirezlopez2023] et dans la population chinoise [@yao2025].
 
@@ -67,7 +67,7 @@ Toutes ces études mesurent toutefois l'exposition à un seul moment. Elles ne d
 
 **Hypothèses.**
 
-- **H1 (accumulation)** : un mois où la couverture du changement climatique est plus élevée que d'habitude est suivi, le mois suivant, d'un intérêt plus élevé pour l'écoanxiété.
+- **H1 (accumulation)** : un mois où la couverture du changement climatique est plus élevée que d'habitude est suivi, le mois suivant, d'une hausse de l'éco-anxiété.
 - **H2 (absence d'accoutumance)** : cet effet ne diminue pas entre la première période (2019-2022) et la seconde (2023-2025).
 
 L'hypothèse rivale est l'accoutumance : si le public s'habitue, l'effet de la couverture devrait s'affaiblir avec les années.
@@ -76,7 +76,7 @@ L'hypothèse rivale est l'accoutumance : si le public s'habitue, l'effet de la c
 
 # 2. Collecte de données
 
-Les données viennent de deux outils : Eureka mesure la couverture médiatique (X), Google Trends mesure l'intérêt pour l'écoanxiété (Y). Les deux séries sont mensuelles ; l'analyse porte sur la période de juillet 2019 à décembre 2025. Les deux collectes ont été faites le 2 décembre 2026.
+Les données viennent de deux outils : Eureka mesure la couverture médiatique (X), Google Trends mesure l'éco-anxiété (Y) à partir des recherches en ligne. Les deux séries sont mensuelles ; l'analyse porte sur la période de juillet 2019 à décembre 2025. Les deux collectes ont été faites le 2 décembre 2026.
 
 ## Eureka : la couverture du changement climatique (X)
 
@@ -87,20 +87,20 @@ Eureka est une base de presse, accessible par la Bibliothèque de l'Université 
 3. J'ai lancé la recherche pour chaque mois, un mois à la fois, de juillet 2019 à décembre 2025, en fixant les dates du premier au dernier jour du mois (le 30 ou le 31). J'ai retenu cette période après avoir examiné les données de Google Trends (voir plus bas), pour que les deux séries couvrent exactement les mêmes mois.
 4. J'ai noté le nombre de résultats de chaque mois directement dans un fichier CSV (`eureka.csv`, 78 lignes : `mois`, `n_articles`), en gardant la même requête pour toute la période afin que la collecte soit reproductible.
 
-Je n'ai pas filtré les sources. Les principales sources des résultats sont des médias canadiens : le *National Post*, le *Toronto Star*, *The Globe and Mail* et, plus rarement, *Le Radiojournal* d'ICI Radio-Canada. Comme les sources ne sont pas fixées, une partie des variations d'un mois à l'autre pourrait refléter l'ajout ou le retrait de sources dans la base, et non seulement la couverture elle-même.
+Les principales sources des résultats sont des médias canadiens : le *National Post*, le *Toronto Star*, *The Globe and Mail* et, plus rarement, *Le Radiojournal* d'ICI Radio-Canada. Comme les sources ne sont pas fixées, une partie des variations d'un mois à l'autre pourrait refléter l'ajout ou le retrait de sources dans la base, et non seulement la couverture elle-même.
 
-## Google Trends : l'intérêt pour l'écoanxiété (Y)
+## Google Trends : l'éco-anxiété (Y)
 
 Google Trends donne un indice de 0 à 100 de la popularité relative d'une recherche dans une région. Je l'ai choisi parce que c'est la seule mesure gratuite et mensuelle d'une préoccupation du public sur plusieurs années, alors qu'aucun sondage ne mesure l'éco-anxiété chaque mois.
 
 1. Dans Google Trends (Explorer), j'ai cherché le **sujet** « Écoanxiété » plutôt que le terme exact : le sujet regroupe les graphies (écoanxiété, éco-anxiété) et les langues.
-2. J'ai choisi la région Canada et la période du 1er janvier 2016 au 31 décembre 2025. Sur une période de plus de cinq ans, les données sont mensuelles. J'avais d'abord prévu de me limiter au Québec, mais la série québécoise contenait trop de zéros : avant 2019, la courbe est entièrement à zéro, et même après, elle y retombe souvent. Ces zéros ne veulent pas dire que personne ne cherchait « écoanxiété » ; ils indiquent plutôt que le nombre de recherches au Québec était trop faible, et dans ce cas, Google Trends affiche 0. Avec autant de faux zéros, les régressions seraient peu fiables. J'ai donc élargi la région au Canada au complet, où le volume de recherche est plus élevé.
+2. J'ai choisi la région Canada et la période du 1er janvier 2016 au 31 décembre 2025. Sur une période de plus de cinq ans, les données sont mensuelles. J'avais d'abord prévu de me limiter au Québec, mais la série québécoise contenait trop de zéros : avant 2019, la courbe est entièrement à zéro, et même après, elle y retombe souvent. Ces zéros ne veulent pas dire que personne ne cherchait « éco-anxiété » ; ils indiquent plutôt que le nombre de recherches au Québec était trop faible, et dans ce cas, Google Trends affiche 0. Avec autant de faux zéros, les régressions seraient peu fiables. J'ai donc élargi la région au Canada au complet, où le volume de recherche est plus élevé.
 3. J'ai téléchargé le CSV une seule fois et l'ai enregistré sous le nom `trends.csv`. Ses deux colonnes (« Time » et « Éco-anxiété ») sont renommées `mois` et `trends_eco` dans R.
 
 Deux constats ont ensuite guidé l'analyse :
 
-- **Début en juillet 2019.** De janvier 2016 à juin 2019, la série ne contient que des zéros : le volume de recherche était trop faible pour que Google Trends le mesure. L'analyse commence donc en juillet 2019, premier mois où l'intérêt devient mesurable, et j'ai limité la collecte Eureka à la même période. Elle s'arrête en décembre 2025, dernière année complète. Google Trends ramène la valeur la plus élevée de la période choisie à 100 ; comme ce sommet (septembre 2019) se trouve dans la période analysée, retirer les mois précédents ne change pas l'échelle de l'indice.
-- **Changement de collecte de Google en 2022.** Google Trends signale une amélioration de son système de collecte de données appliquée à partir du 1er janvier 2022. Pour que ce changement technique ne soit pas confondu avec une vraie hausse de l'intérêt, les modèles incluent une variable `google_2022` (0 avant janvier 2022, 1 ensuite).
+- **Début en juillet 2019.** De janvier 2016 à juin 2019, la série ne contient que des zéros : le volume de recherche était trop faible pour que Google Trends le mesure. L'analyse commence donc en juillet 2019, premier mois où les recherches deviennent mesurables, et j'ai limité la collecte Eureka à la même période. Elle s'arrête en décembre 2025, dernière année complète. Google Trends ramène la valeur la plus élevée de la période choisie à 100 ; comme ce sommet (septembre 2019) se trouve dans la période analysée, retirer les mois précédents ne change pas l'échelle de l'indice.
+- **Changement de collecte de Google en 2022.** Google Trends signale une amélioration de son système de collecte de données appliquée à partir du 1er janvier 2022. Pour que ce changement technique ne soit pas confondu avec une vraie hausse de l'éco-anxiété, les modèles incluent une variable `google_2022` (0 avant janvier 2022, 1 ensuite).
 
 ## Le jeu de données final
 
@@ -108,7 +108,7 @@ Deux constats ont ensuite guidé l'analyse :
 |---|---|---|
 | `mois` | Eureka et Google Trends | Mois (2019-07 à 2025-12), 78 observations ; sert à jumeler les deux sources |
 | `n_articles` | Eureka | Nombre d'articles sur le changement climatique dans les quotidiens retenus |
-| `trends_eco` | Google Trends | Indice d'intérêt pour l'écoanxiété au Canada (0 à 100) |
+| `trends_eco` | Google Trends | Indice Google Trends de l'éco-anxiété au Canada (0 à 100) |
 | `periode` | Calculée | 2019-2022 ou 2023-2025, pour tester H2 |
 | `google_2022` | Calculée | 1 à partir de janvier 2022 (changement de collecte de Google), 0 avant |
 
@@ -123,7 +123,7 @@ L'analyse se fait en **R**, dans **Positron**, un environnement de travail gratu
 - `images/` : les figures, enregistrées automatiquement à chaque rendu ;
 - `style.css` : les couleurs et la mise en page de ce document.
 
-**Le bandeau du haut de la page** est lui-même tiré des données, à la manière des « bandes de réchauffement » utilisées en climatologie : chaque bande verticale représente un mois, de juillet 2019 à décembre 2025. La rangée du haut montre la couverture médiatique (sarcelle) et celle du bas, l'intérêt pour l'écoanxiété (orange) ; plus la bande est foncée, plus la valeur du mois est élevée. Les mêmes couleurs servent dans toutes les figures.
+**Le bandeau du haut de la page** est lui-même tiré des données, à la manière des « bandes de réchauffement » utilisées en climatologie : chaque bande verticale représente un mois, de juillet 2019 à décembre 2025. La rangée du haut montre la couverture médiatique (sarcelle) et celle du bas, l'éco-anxiété (orange) ; plus la bande est foncée, plus la valeur du mois est élevée. Les mêmes couleurs servent dans toutes les figures.
 
 ## Préparer et décrire les données
 
@@ -147,7 +147,7 @@ d <- eureka |>
     periode     = if_else(year(mois) <= 2022, "2019-2022", "2023-2025"),
     google_2022 = if_else(mois >= ym("2022-01"), 1, 0),  # changement de collecte de Google en 2022
     couv_lag    = lag(n_articles),              # couverture du mois précédent
-    trends_lag  = lag(trends_eco)               # intérêt du mois précédent
+    trends_lag  = lag(trends_eco)               # éco-anxiété du mois précédent
   )
 ```
 
@@ -164,10 +164,10 @@ d |>
 ## Tester les hypothèses
 
 ```{r modeles, eval = donnees_ok}
-# H1 : la couverture du mois précédent prédit-elle l'intérêt pour l'écoanxiété ?
+# H1 : une hausse de la couverture est-elle suivie, le mois suivant, d'une hausse de l'éco-anxiété ?
 m1 <- lm(trends_eco ~ couv_lag + trends_lag + t + mois_cal + google_2022, data = d)
 
-# Causalité inverse : l'intérêt du mois précédent prédit-il la couverture ?
+# Causalité inverse : l'éco-anxiété du mois précédent prédit-elle la couverture ?
 m_inv <- lm(n_articles ~ trends_lag + couv_lag + t + mois_cal + google_2022, data = d)
 
 # H2 : l'effet de la couverture change-t-il dans la seconde période ?
@@ -181,8 +181,8 @@ extraire <- function(modele, variable, nom) {
 }
 
 bind_rows(
-  extraire(m1,    "couv_lag",                   "H1 : couverture → intérêt"),
-  extraire(m_inv, "trends_lag",                 "Inverse : intérêt → couverture"),
+  extraire(m1,    "couv_lag",                   "H1 : couverture → éco-anxiété"),
+  extraire(m_inv, "trends_lag",                 "Inverse : éco-anxiété → couverture"),
   extraire(m2,    "couv_lag:periode2023-2025",  "H2 : changement de l'effet en 2023-2025")
 ) |>
   knitr::kable(digits = 3, caption = "Coefficients des trois modèles")
@@ -191,19 +191,19 @@ bind_rows(
 `lm()` fait une régression linéaire : la variable à gauche du `~` est celle qu'on cherche à expliquer, celles à droite sont les variables explicatives. Le tableau donne le coefficient, son erreur-type et sa probabilité (`p`).
 
 - **H1** est appuyée si le coefficient de la couverture du mois précédent est positif, avec une probabilité inférieure à 0,05.
-- **Causalité inverse** : si l'intérêt du mois précédent prédit significativement la couverture, le lien pourrait aller dans les deux sens.
+- **Causalité inverse** : si l'éco-anxiété du mois précédent prédit significativement la couverture, le lien pourrait aller dans les deux sens.
 - **H2** : un coefficient de changement négatif et significatif appuierait l'accoutumance ; un coefficient nul ou positif appuierait l'accumulation.
 
 ## Visualisations
 
-```{r figure1, eval = donnees_ok, fig.width = 8, fig.height = 4.5, fig.cap = "Figure 1. Couverture du changement climatique et intérêt pour l'écoanxiété au Canada, juillet 2019 à décembre 2025 (scores standardisés)"}
+```{r figure1, eval = donnees_ok, fig.width = 8, fig.height = 4.5, fig.cap = "Figure 1. Couverture du changement climatique et éco-anxiété au Canada, juillet 2019 à décembre 2025 (scores standardisés)"}
 # Les deux séries dans le temps, standardisées pour partager la même échelle
 fig1 <- d |>
   mutate(across(c(n_articles, trends_eco), ~ as.numeric(scale(.x)))) |>
   pivot_longer(c(n_articles, trends_eco), names_to = "serie") |>
   mutate(serie = recode(serie,
                         n_articles = "Couverture (Eureka)",
-                        trends_eco = "Intérêt pour l'écoanxiété (Google Trends)")) |>
+                        trends_eco = "Éco-anxiété (Google Trends)")) |>
   ggplot(aes(mois, value, colour = serie)) +
   # repère : changement de collecte de Google en janvier 2022
   geom_vline(xintercept = ym("2022-01"), linetype = "dotted", colour = "#8A8A8A") +
@@ -240,23 +240,23 @@ fig2
 ggsave("images/figure2.png", fig2, width = 5, height = 4, dpi = 150, bg = "white")
 ```
 
-La figure 1 montre si les pics de couverture (ex. les COP, les feux de forêt de 2023) précèdent les pics d'intérêt. Dans la figure 2, si le point de 2023-2025 est nettement plus bas que celui de 2019-2022, cela suggère une accoutumance ; s'il est au même niveau ou plus haut, cela appuie l'accumulation.
+La figure 1 montre si les pics de couverture (ex. les COP, les feux de forêt de 2023) précèdent les pics d'éco-anxiété. Dans la figure 2, si le point de 2023-2025 est nettement plus bas que celui de 2019-2022, cela suggère une accoutumance ; s'il est au même niveau ou plus haut, cela appuie l'accumulation.
 
 ## Résultats
 
-Un article de plus sur le changement climatique dans un mois est associé à une variation de `r res(if (donnees_ok) coef(m1)["couv_lag"] else NA)` point de l'indice d'intérêt pour l'écoanxiété le mois suivant (p = `r res(if (donnees_ok) summary(m1)$coefficients["couv_lag", "Pr(>|t|)"] else NA, 3)`). Entre 2019-2022 et 2023-2025, cet effet change de `r res(if (donnees_ok) coef(m2)["couv_lag:periode2023-2025"] else NA)` point (p = `r res(if (donnees_ok) summary(m2)$coefficients["couv_lag:periode2023-2025", "Pr(>|t|)"] else NA, 3)`).
+Un article de plus sur le changement climatique dans un mois est associé à une variation de `r res(if (donnees_ok) coef(m1)["couv_lag"] else NA)` point de l'indice d'éco-anxiété le mois suivant (p = `r res(if (donnees_ok) summary(m1)$coefficients["couv_lag", "Pr(>|t|)"] else NA, 3)`). Entre 2019-2022 et 2023-2025, cet effet change de `r res(if (donnees_ok) coef(m2)["couv_lag:periode2023-2025"] else NA)` point (p = `r res(if (donnees_ok) summary(m2)$coefficients["couv_lag:periode2023-2025", "Pr(>|t|)"] else NA, 3)`).
 
-**H1 (accumulation) n'est pas appuyée dans le modèle principal.** Une fois pris en compte la tendance générale, la saisonnalité, le changement de collecte de Google et l'intérêt du mois précédent, la couverture du mois précédent a un effet positif, mais faible et non significatif (p = 0,30). Le meilleur prédicteur de l'intérêt pour l'écoanxiété est plutôt l'intérêt du mois précédent (p < 0,001) : l'intérêt évolue lentement et se maintient d'un mois à l'autre, au lieu de réagir à chaque variation de la couverture.
+**H1 (accumulation) n'est pas appuyée dans le modèle principal.** Une fois pris en compte la tendance générale, la saisonnalité, le changement de collecte de Google et l'éco-anxiété du mois précédent, la couverture du mois précédent a un effet positif, mais faible et non significatif (p = 0,30). Le meilleur prédicteur de l'éco-anxiété est plutôt sa valeur du mois précédent (p < 0,001) : l'éco-anxiété évolue lentement et se maintient d'un mois à l'autre, au lieu de réagir à chaque variation de la couverture.
 
-Le modèle qui distingue les deux périodes nuance ce constat. En 2019-2022, la couverture du mois précédent est associée positivement et significativement à l'intérêt (environ 0,6 point d'indice par article, p = 0,02). Ce résultat va dans le sens de H1, mais comme il n'apparaît pas dans le modèle principal, il doit être interprété avec prudence : avec 78 mois et plusieurs variables de contrôle, les estimations restent imprécises.
+Le modèle qui distingue les deux périodes nuance ce constat. En 2019-2022, la couverture du mois précédent est associée positivement et significativement à l'éco-anxiété (environ 0,6 point d'indice par article, p = 0,02). Ce résultat va dans le sens de H1, mais comme il n'apparaît pas dans le modèle principal, il doit être interprété avec prudence : avec 78 mois et plusieurs variables de contrôle, les estimations restent imprécises.
 
 **H2 (absence d'accoutumance) : aucun signe d'accoutumance.** L'effet de la couverture ne change pratiquement pas entre 2019-2022 et 2023-2025 (p = 0,95). Dans la figure 2, les deux points sont à un niveau semblable, mais l'intervalle de confiance de 2023-2025 est large et inclut zéro. Les données ne permettent donc pas de conclure à une accoutumance, sans pour autant prouver que l'effet persiste.
 
-**Causalité inverse : aucun lien.** L'intérêt du mois précédent ne prédit pas la couverture (p = 0,82). Si un lien existe entre les deux séries, il irait plutôt de la couverture vers l'intérêt que l'inverse.
+**Causalité inverse : aucun lien.** L'éco-anxiété du mois précédent ne prédit pas la couverture (p = 0,82). Si un lien existe entre les deux séries, il irait plutôt de la couverture vers l'éco-anxiété que l'inverse.
 
-**Ce que montrent les figures.** Sur l'ensemble de la période, les deux séries évoluent en sens inverse : la couverture passe en moyenne de 22 articles par mois en 2019-2022 à 13 en 2023-2025, alors que l'intérêt pour l'écoanxiété double, de 29 à 59. Le sommet commun de septembre 2019 (64 articles et un indice de 100) coïncide avec le Sommet Action Climat des Nations Unies tenu à New York, qui a fortement attiré l'attention médiatique sur le climat. Depuis, l'intérêt s'est maintenu à un niveau élevé malgré la baisse de la couverture. Cela suggère que l'écoanxiété est devenue une préoccupation plus durable, qui ne dépend plus seulement de l'actualité ; le terme lui-même est aussi devenu plus connu, ce qui peut faire augmenter les recherches indépendamment de l'anxiété réelle.
+**Ce que montrent les figures.** Sur l'ensemble de la période, les deux séries évoluent en sens inverse : la couverture passe en moyenne de 22 articles par mois en 2019-2022 à 13 en 2023-2025, alors que l'indice d'éco-anxiété double, de 29 à 59. Le sommet commun de septembre 2019 (64 articles et un indice de 100) coïncide avec le Sommet Action Climat des Nations Unies tenu à New York, qui a fortement attiré l'attention médiatique sur le climat. Depuis, l'éco-anxiété s'est maintenue à un niveau élevé malgré la baisse de la couverture. Cela suggère que l'éco-anxiété est devenue une préoccupation plus durable, qui ne dépend plus seulement de l'actualité ; le terme lui-même est aussi devenu plus connu, ce qui peut faire augmenter les recherches indépendamment de l'anxiété réelle.
 
-**En résumé**, les résultats ne montrent pas d'effet clair et stable de la couverture sur l'intérêt pour l'écoanxiété, mais ils ne montrent pas non plus d'accoutumance. Ce test exploratoire ne permet donc pas de trancher entre accumulation et accoutumance.
+**En résumé**, les résultats ne montrent pas d'effet clair et stable de la couverture sur l'éco-anxiété, mais ils ne montrent pas non plus d'accoutumance. Ce test exploratoire ne permet donc pas de trancher entre accumulation et accoutumance.
 
 # 4. Discussion
 
@@ -273,11 +273,11 @@ Mes choix d'outils ont été guidés d'abord par la transparence et la réplicab
 
 **Transparence et réplicabilité.** C'est la raison principale du choix de R et de R Markdown plutôt qu'Excel. Dans Excel, les régressions se font avec la souris et laissent peu de traces ; ici, le texte, le code et les résultats sont dans un seul fichier, et chaque rendu refait l'analyse au complet à partir des données brutes. Les chiffres cités dans la section des résultats sont même calculés directement par le code : si les données changent, le texte se met à jour. J'ai choisi Positron d'abord parce que je l'utilise de façon plutôt courante dans ce cours : il était donc naturel de continuer avec cet outil. Il est aussi gratuit, il permet de voir les données comme dans un tableur grâce à son explorateur, et il fonctionne avec Python, ce qui me servira pour la suite. J'ai aussi noté les requêtes exactes faites dans Eureka et Google Trends.
 
-**Les limites des outils.** Deux outils affaiblissent la réplicabilité. Eureka est payant : seule une personne dont l'université a une licence peut refaire la collecte. Google Trends fonctionne par échantillon : les valeurs changent légèrement d'un jour à l'autre, et je n'ai fait qu'un seul téléchargement : refaire la collecte un autre jour pourrait donner des valeurs un peu différentes. Élargir la région au Canada a aussi réduit le problème des faux zéros sans l'éliminer : la série canadienne affiche encore 0 pendant 12 des 78 mois analysés, surtout en 2020 et en 2021. Ces zéros signalent sans doute un volume de recherche trop faible plutôt qu'une absence d'intérêt, ce qui peut sous-estimer l'intérêt au début de la période et rendre les estimations moins précises. Google Scholar, enfin, ne dit pas précisément comment il classe ses résultats ; je l'ai donc utilisé en complément de Web of Science, dont les recherches sont plus faciles à documenter.
+**Les limites des outils.** Deux outils affaiblissent la réplicabilité. Eureka est payant : seule une personne dont l'université a une licence peut refaire la collecte. Google Trends fonctionne par échantillon : les valeurs changent légèrement d'un jour à l'autre, et je n'ai fait qu'un seul téléchargement : refaire la collecte un autre jour pourrait donner des valeurs un peu différentes. Élargir la région au Canada a aussi réduit le problème des faux zéros sans l'éliminer : la série canadienne affiche encore 0 pendant 12 des 78 mois analysés, surtout en 2020 et en 2021. Ces zéros signalent sans doute un volume de recherche trop faible plutôt qu'une absence de recherches, ce qui peut sous-estimer l'éco-anxiété au début de la période et rendre les estimations moins précises. Google Scholar, enfin, ne dit pas précisément comment il classe ses résultats ; je l'ai donc utilisé en complément de Web of Science, dont les recherches sont plus faciles à documenter.
 
 **Accessibilité et compatibilité.** Les outils s'enchaînent par des formats ouverts : les références passent de Web of Science et Google Scholar à un fichier BibTeX lu par R Markdown, et les données passent d'Eureka et de Google Trends à un CSV, puis à R. Seuls Web of Science et Eureka exigent une licence, fournie par l'Université ; Google Scholar, Google Trends, R et Positron sont gratuits.
 
-**Ce que les outils permettent de conclure.** Les données agrégées ont une limite importante : Google Trends mesure l'intérêt de recherche de toute la population du Canada, et non l'éco-anxiété des jeunes. De plus, la couverture provient surtout de quelques grands journaux anglophones (*National Post*, *Toronto Star*, *The Globe and Mail*), alors que l'intérêt est mesuré pour tout le Canada, y compris le public francophone : une partie du public mesuré n'a donc pas lu ces médias. Un lien entre les deux séries ne prouve donc pas que les individus exposés deviennent plus anxieux. C'est pourquoi ce projet reste exploratoire : seule une étude qui suivrait les mêmes personnes dans le temps, en mesurant directement leur exposition aux nouvelles et leur éco-anxiété, permettrait de trancher entre accumulation et accoutumance.
+**Ce que les outils permettent de conclure.** Les données agrégées ont une limite importante : Google Trends mesure les recherches de toute la population du Canada, et non l'éco-anxiété des jeunes. De plus, la couverture provient surtout de quelques grands journaux anglophones (*National Post*, *Toronto Star*, *The Globe and Mail*), alors que l'éco-anxiété est mesurée pour tout le Canada, y compris le public francophone : une partie du public mesuré n'a donc pas lu ces médias. Un lien entre les deux séries ne prouve donc pas que les individus exposés deviennent plus anxieux. C'est pourquoi ce projet reste exploratoire : seule une étude qui suivrait les mêmes personnes dans le temps, en mesurant directement leur exposition aux nouvelles et leur éco-anxiété, permettrait de trancher entre accumulation et accoutumance.
 
 **Sources de données** : Eureka.cc (presse canadienne, juillet 2019 à décembre 2025, accès par la Bibliothèque de l'Université Laval, données collectées le 2 décembre 2026) ; Google Trends, sujet « Écoanxiété », région Canada, janvier 2016 à décembre 2025, analysé de juillet 2019 à décembre 2025, données collectées le 2 décembre 2026.
 

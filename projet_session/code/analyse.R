@@ -18,11 +18,11 @@ library(tidyverse)  # importation, manipulation, graphiques (ggplot2) et dates (
 # Les analyses ne s'exécutent que si les deux fichiers de données sont présents
 donnees_ok <- file.exists("data/eureka.csv") && file.exists("data/trends.csv")
 
-# Palette du projet : sarcelle pour la couverture (X), orange pour l'intérêt (Y)
+# Palette du projet : sarcelle pour la couverture (X), orange pour l'éco-anxiété (Y)
 sarcelle <- "#1B6F6A"
 orange   <- "#D9752B"
 couleurs <- c("Couverture (Eureka)" = sarcelle,
-              "Intérêt pour l'écoanxiété (Google Trends)" = orange)
+              "Éco-anxiété (Google Trends)" = orange)
 
 # Thème commun à toutes les figures
 theme_set(
@@ -60,7 +60,7 @@ d <- eureka |>
     periode     = if_else(year(mois) <= 2022, "2019-2022", "2023-2025"),
     google_2022 = if_else(mois >= ym("2022-01"), 1, 0),  # changement de collecte de Google en 2022
     couv_lag    = lag(n_articles),              # couverture du mois précédent
-    trends_lag  = lag(trends_eco)               # intérêt du mois précédent
+    trends_lag  = lag(trends_eco)               # éco-anxiété du mois précédent
   )
 
 
@@ -75,10 +75,10 @@ d |>
 
 
 ## ----modeles, eval = donnees_ok-----------------------------------------------
-# H1 : la couverture du mois précédent prédit-elle l'intérêt pour l'écoanxiété ?
+# H1 : une hausse de la couverture est-elle suivie, le mois suivant, d'une hausse de l'éco-anxiété ?
 m1 <- lm(trends_eco ~ couv_lag + trends_lag + t + mois_cal + google_2022, data = d)
 
-# Causalité inverse : l'intérêt du mois précédent prédit-il la couverture ?
+# Causalité inverse : l'éco-anxiété du mois précédent prédit-elle la couverture ?
 m_inv <- lm(n_articles ~ trends_lag + couv_lag + t + mois_cal + google_2022, data = d)
 
 # H2 : l'effet de la couverture change-t-il dans la seconde période ?
@@ -92,21 +92,21 @@ extraire <- function(modele, variable, nom) {
 }
 
 bind_rows(
-  extraire(m1,    "couv_lag",                   "H1 : couverture → intérêt"),
-  extraire(m_inv, "trends_lag",                 "Inverse : intérêt → couverture"),
+  extraire(m1,    "couv_lag",                   "H1 : couverture → éco-anxiété"),
+  extraire(m_inv, "trends_lag",                 "Inverse : éco-anxiété → couverture"),
   extraire(m2,    "couv_lag:periode2023-2025",  "H2 : changement de l'effet en 2023-2025")
 ) |>
   knitr::kable(digits = 3, caption = "Coefficients des trois modèles")
 
 
-## ----figure1, eval = donnees_ok, fig.width = 8, fig.height = 4.5, fig.cap = "Figure 1. Couverture du changement climatique et intérêt pour l'écoanxiété au Canada, juillet 2019 à décembre 2025 (scores standardisés)"----
+## ----figure1, eval = donnees_ok, fig.width = 8, fig.height = 4.5, fig.cap = "Figure 1. Couverture du changement climatique et éco-anxiété au Canada, juillet 2019 à décembre 2025 (scores standardisés)"----
 # Les deux séries dans le temps, standardisées pour partager la même échelle
 fig1 <- d |>
   mutate(across(c(n_articles, trends_eco), ~ as.numeric(scale(.x)))) |>
   pivot_longer(c(n_articles, trends_eco), names_to = "serie") |>
   mutate(serie = recode(serie,
                         n_articles = "Couverture (Eureka)",
-                        trends_eco = "Intérêt pour l'écoanxiété (Google Trends)")) |>
+                        trends_eco = "Éco-anxiété (Google Trends)")) |>
   ggplot(aes(mois, value, colour = serie)) +
   # repère : changement de collecte de Google en janvier 2022
   geom_vline(xintercept = ym("2022-01"), linetype = "dotted", colour = "#8A8A8A") +

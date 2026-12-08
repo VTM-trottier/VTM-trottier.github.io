@@ -5,7 +5,7 @@
 # Inspiré des « bandes de réchauffement » (warming stripes) : chaque bande
 # verticale est un mois, de juillet 2019 à décembre 2025.
 #   - en haut : couverture médiatique (Eureka), en sarcelle
-#   - en bas  : intérêt pour l'écoanxiété (Google Trends), en orange
+#   - en bas  : éco-anxiété (Google Trends), en orange
 # Plus la bande est foncée, plus la valeur du mois est élevée.
 #
 # À exécuter depuis le dossier projet_session :
@@ -28,7 +28,7 @@ d <- eureka |>
 bandes <- d |>
   transmute(mois,
             Couverture = n_articles / max(n_articles),
-            Interet    = trends_eco / max(trends_eco)) |>
+            Ecoanxiete = trends_eco / max(trends_eco)) |>
   pivot_longer(-mois, names_to = "serie", values_to = "valeur")
 
 # Une échelle séquentielle par série : une seule teinte, du clair au foncé
@@ -44,7 +44,7 @@ dessiner_bandes <- function(donnees) {
   ggplot(donnees, aes(x = mois, y = serie, fill = couleur)) +
     geom_tile(width = 31, height = 1) +
     scale_fill_identity() +
-    scale_y_discrete(limits = c("Interet", "Couverture"), expand = c(0, 0)) +
+    scale_y_discrete(limits = c("Ecoanxiete", "Couverture"), expand = c(0, 0)) +
     scale_x_date(expand = c(0, 0)) +
     theme_void() +
     theme(plot.margin = margin(0, 0, 0, 0))
@@ -64,7 +64,7 @@ couverture <- dessiner_bandes(bandes) +
            label = "Nouvelles climatiques et éco-anxiété au Canada",
            size = 8.5, fontface = "bold", colour = "#1F2A2A") +
   annotate("text", x = ym("2022-09"), y = 1.42,
-           label = "Couverture médiatique (Eureka) et intérêt pour l'écoanxiété (Google Trends), 2019-2025",
+           label = "Couverture médiatique (Eureka) et éco-anxiété (Google Trends), 2019-2025",
            size = 4.6, colour = "#4A4A4A") +
   annotate("text", x = ym("2022-09"), y = 1.27,
            label = "Projet de session · POL-6078 · Vanessa Trottier-Michaud",
